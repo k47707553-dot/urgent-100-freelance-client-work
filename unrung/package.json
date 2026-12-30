@@ -1,0 +1,18 @@
+{
+  "name": "unrung",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UNRUNG: The Bells of Mount Hanlu - an original 3D cultivation RPG",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node server/main.ts --dev",
+    "start": "node server/main.ts",
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/build.ts --js-only && eslint dist/js",
+    "test": "node --test \"tests/unit/*.test.ts\"",
+    "e2e": "node tests/e2e/run.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build"
+  }
+}
