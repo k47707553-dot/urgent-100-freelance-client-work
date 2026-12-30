@@ -4,8 +4,8 @@ import type { GameState, Result } from './state.ts'
 import type { ItemId } from '../data/items.ts'
 
 export const STAGES = ['Hushed', 'Murmuring', 'Clear', 'Ringing'] as const
-/** Ren's aptitude is fixed: a clay hollow, 44 parts in 100. */
-export const HOLLOW = { grade: 'Clay', capacity: 44, scale: [['Jade', 90], ['Bronze', 70], ['Clay', 40], ['Reed', 15]] as [string, number][] }
+/** Ren's aptitude is fixed: a clay hollow, 38 parts in 100. */
+export const HOLLOW = { grade: 'Clay', capacity: 38, scale: [['Jade', 88], ['Bronze', 65], ['Clay', 35], ['Reed', 15]] as [string, number][] }
 
 /** Position on a single ladder: 0..3 First Tone, 4 Second Tone. */
 export const rung = (s: GameState) => (s.tone === 2 ? 4 : s.stage)

@@ -18,13 +18,13 @@ has been silent for sixty years. On the night of your Listening Rite, it rings f
 ## 2. Setting and cast
 | Who | Role |
 |---|---|
-| **Ren Qiu** (player) | Foundry apprentice, nineteen, with a shallow *clay* hollow (44 of 100) |
+| **Ren Qiu** (player) | Foundry apprentice, nineteen, with a shallow *clay* hollow (38 of 100) |
 | **Master Tuo** | Bell-caster. Gruff, exact, knows more about the Great Bell than he says |
 | **Elder Sui** | Speaks for the council. Courteous, tireless, keeping a sixty-year-old secret |
 | **Instructor Hai** | Teaches staff and breath on the drill ground |
 | **Granny Wen** | Herbalist. The last person alive who heard the Great Bell |
 | **Old Peng** / **Madam Qiao** | Provisions merchant / dealer in chimes and rarities |
-| **Mo Jian** | Heir of House Mo, the quarry clan. Proud, not cruel |
+| **Tan Jian** | Heir of House Tan, the quarry clan. Proud, not cruel |
 | **Yun Zhi** | Surveyor of House Yun, the weir clan. Asks the right questions |
 | **Bo** | A child who counts everything |
 

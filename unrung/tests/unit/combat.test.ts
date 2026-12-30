@@ -8,7 +8,7 @@ import { rng } from '../../shared/math.ts'
 
 const flat = (): Zone => ({ id: 'stair', bounds: { x0: -60, x1: 60, z0: -60, z1: 60 }, height: () => 0, solids: new SolidIndex() })
 const setup = () => {
-  const s = new CombatSim(flat(), rng(1)), p = newFighter(1, { maxHp: 100, hp: 100, maxBreath: 44, breath: 44, regen: 0.4, strike: 10, power: 1 })
+  const s = new CombatSim(flat(), rng(1)), p = newFighter(1, { maxHp: 100, hp: 100, maxBreath: 44, breath: 38, regen: 0.4, strike: 10, power: 1 })
   s.fighters.set(1, p); return { s, p }
 }
 const run = (s: CombatSim, t: number, f?: () => void) => { for (let i = 0; i < t * 60; i++) { f?.(); s.update(1 / 60) } }
@@ -81,7 +81,7 @@ function duel(kind: Foe['kind'], seed: number, su: { hp: number; strike: number;
 }
 test('balance: early beasts fall to careful play without salves; the boss is a real fight at Clear', () => {
   const rate = (k: Foe['kind'], su: Parameters<typeof duel>[2]) => { const r = Array.from({ length: 30 }, (_, i) => duel(k, i + 1, su)); return { win: r.filter((x) => x.won).length / 30, t: r.reduce((a, x) => a + x.t, 0) / 30, hp: r.reduce((a, x) => a + x.hp, 0) / 30 } }
-  const hushed = { hp: 100, strike: 9, breath: 44, power: 1 }, clear = { hp: 140, strike: 14, breath: 58, power: 1.24 }
+  const hushed = { hp: 100, strike: 9, breath: 38, power: 1 }, clear = { hp: 140, strike: 14, breath: 58, power: 1.24 }
   const out = { boar: rate('bristleback', hushed), stalk: rate('stalker', hushed), cat: rate('veilcat', hushed), boss: rate('hushwarden', clear) }
   console.log(JSON.stringify(out))
   for (const k of ['boar', 'stalk', 'cat'] as const) { assert.ok(out[k].win > 0.8, k); assert.ok(out[k].t < 45 && out[k].t > 2.5, k) }

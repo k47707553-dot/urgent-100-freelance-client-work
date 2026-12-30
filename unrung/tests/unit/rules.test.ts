@@ -39,7 +39,7 @@ test('tempering turns breath into lining, and stops when either runs out', () =>
   assert.ok(temper(s, 1, 1).ok)
   assert.ok(Math.abs(s.breath - (b0 - 3)) < 1e-9 && Math.abs(s.lining - 1.6) < 1e-9)
   s.breath = 0; assert.equal(temper(s, 1, 1).ok, false)
-  s.breath = 40; s.lining = 60; assert.equal(temper(s, 1, 1).ok, false)
+  s.breath = 30; s.lining = 60; assert.equal(temper(s, 1, 1).ok, false)
   assert.equal(temper(newGame(), 1, 1).ok, false)
 })
 test('the full ladder: every breakthrough, its costs and its gate', () => {
@@ -69,7 +69,7 @@ test('chimes: wearing, swapping, feeding, hunger', () => {
   hunger(s, 500); assert.equal(owned(s, 'firstlight')!.satiety, 0)
 })
 test('casting: odds, success and failure costs, learning from failure', () => {
-  const s = awake(); s.pearls = 100; s.breath = 44; give(s, 'copperGrit', 10); give(s, 'resin', 10)
+  const s = awake(); s.pearls = 100; s.breath = 38; give(s, 'copperGrit', 10); give(s, 'resin', 10)
   assert.equal(castOdds(s, 'emberthroat', 1), 1)
   const f = cast(s, 'emberthroat', 0, 0.99); assert.ok(f.ok && !f.value)
   assert.equal(count(s, 'copperGrit'), 9); assert.equal(s.pearls, 97); assert.ok(castOdds(s, 'emberthroat', 0) > 0.75); assert.ok(!owned(s, 'emberthroat'))

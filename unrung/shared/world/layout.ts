@@ -14,7 +14,7 @@ export const FLATS: Flat[] = [
   { x: 118, z: 6, r: 12, h: 17, fall: 16 },      // bamboo clearing
   { x: 150, z: -66, r: 9, h: 33, fall: 12 },     // brazier shrine
   { x: 58, z: -142, r: 9, h: 52, fall: 13 },     // overlook pagoda
-  { x: -168, z: 16, r: 15, h: 26, fall: 16 },    // House Mo gate
+  { x: -168, z: 16, r: 15, h: 26, fall: 16 },    // House Tan gate
   { x: 62, z: 138, r: 15, h: 7.2, fall: 14 },    // House Yun weir
   { x: 126, z: 92, r: 9, h: 15, fall: 14 },      // grotto
   { x: -52, z: 12.2, r: 3.5, h: 20.15, fall: 8 }, // bridge landings
@@ -37,7 +37,7 @@ export const PATHS: readonly (readonly P2[])[] = [
   [[30, -22], [42, -34], [50, -42]],                                     // drill ground
   [[44, 4], [66, 10], [90, 4], [112, 6]],                                // bamboo
   [[122, 0], [136, -24], [148, -46], [150, -58]],                        // shrine
-  [[-42, 8], [-56, 12], [-78, 14], [-110, 22], [-140, 16], [-158, 16]],  // bridge and House Mo
+  [[-42, 8], [-56, 12], [-78, 14], [-110, 22], [-140, 16], [-158, 16]],  // bridge and House Tan
   [[-34, -24], [-44, -44], [-50, -66], [-66, -88], [-84, -104], [-92, -112]], // spring and falls
   [[14, -82], [30, -104], [46, -124], [56, -134]],                       // overlook
   [[120, 16], [128, 40], [130, 66], [127, 84]],                          // grotto
@@ -56,7 +56,7 @@ export const LANDMARKS: Landmark[] = [
   { id: 'bamboo', name: 'Humming Bamboo', x: 104, z: 8, r: 32 },
   { id: 'shrine', name: 'Shrine of Cold Braziers', x: 150, z: -66, r: 14 },
   { id: 'overlook', name: 'Nine Mist Overlook', x: 58, z: -142, r: 14 },
-  { id: 'mo', name: 'House Mo Gate', x: -168, z: 16, r: 20 },
+  { id: 'mo', name: 'House Tan Gate', x: -168, z: 16, r: 20 },
   { id: 'weir', name: 'House Yun Weir', x: 62, z: 138, r: 20 },
   { id: 'grotto', name: 'Cracked Grotto', x: 126, z: 92, r: 13 },
   { id: 'stair', name: 'The Drowned Stair', x: -104, z: 92, r: 14 },
