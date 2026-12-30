@@ -1,0 +1,568 @@
+{
+ "note": "Every asset is made by code in this repository when the game starts. There are no imported models, textures, recordings or clips. Fonts are the only outside asset.",
+ "fonts": [
+  {
+   "family": "Alegreya",
+   "licence": "SIL Open Font License 1.1",
+   "source": "Google Fonts, with system serif and sans fallbacks"
+  },
+  {
+   "family": "Alegreya Sans",
+   "licence": "SIL Open Font License 1.1",
+   "source": "Google Fonts, with system serif and sans fallbacks"
+  },
+  {
+   "family": "Ma Shan Zheng",
+   "licence": "SIL Open Font License 1.1",
+   "source": "Google Fonts, with system serif and sans fallbacks"
+  }
+ ],
+ "assets": [
+  {
+   "id": "building/building",
+   "kind": "building",
+   "source": "client/world/buildings.ts",
+   "symbol": "building",
+   "what": "Halls, houses, gates, pavilions and stalls from the layout list"
+  },
+  {
+   "id": "building/roof",
+   "kind": "building",
+   "source": "client/world/buildings.ts",
+   "symbol": "roof",
+   "what": "Tiled roof with lifted eaves"
+  },
+  {
+   "id": "building/lantern",
+   "kind": "building",
+   "source": "client/world/buildings.ts",
+   "symbol": "lantern",
+   "what": "Paper lantern with a light"
+  },
+  {
+   "id": "building/jar",
+   "kind": "building",
+   "source": "client/world/buildings.ts",
+   "symbol": "jar",
+   "what": "Glazed jar"
+  },
+  {
+   "id": "building/crate",
+   "kind": "building",
+   "source": "client/world/buildings.ts",
+   "symbol": "crate",
+   "what": "Wooden crate"
+  },
+  {
+   "id": "building/bell",
+   "kind": "building",
+   "source": "client/world/buildings.ts",
+   "symbol": "bell",
+   "what": "Bronze bell, every size"
+  },
+  {
+   "id": "building/glyph",
+   "kind": "building",
+   "source": "client/world/buildings.ts",
+   "symbol": "glyph",
+   "what": "Carved characters"
+  },
+  {
+   "id": "plant/maple",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "maple",
+   "what": "Persimmon maple, 3 shapes, 2 detail levels"
+  },
+  {
+   "id": "plant/ginkgo",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "ginkgo",
+   "what": "Gold ginkgo, 2 shapes, 2 detail levels"
+  },
+  {
+   "id": "plant/pine",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "pine",
+   "what": "Mountain pine, 3 shapes, 2 detail levels"
+  },
+  {
+   "id": "plant/bamboo",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "bamboo",
+   "what": "Bamboo stalk, 3 shapes, 2 detail levels"
+  },
+  {
+   "id": "plant/rock",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "rock",
+   "what": "Boulder, 4 shapes, 2 detail levels"
+  },
+  {
+   "id": "plant/bush",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "bush",
+   "what": "Bush"
+  },
+  {
+   "id": "plant/fern",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "fern",
+   "what": "Fern"
+  },
+  {
+   "id": "plant/reeds",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "reeds",
+   "what": "Reeds"
+  },
+  {
+   "id": "plant/grass",
+   "kind": "plant",
+   "source": "client/world/plants.ts",
+   "symbol": "grass",
+   "what": "Grass tuft"
+  },
+  {
+   "id": "scene/buildHollow",
+   "kind": "scene",
+   "source": "client/world/scene.ts",
+   "symbol": "buildHollow",
+   "what": "The cave"
+  },
+  {
+   "id": "scene/buildStair",
+   "kind": "scene",
+   "source": "client/world/scene.ts",
+   "symbol": "buildStair",
+   "what": "The Drowned Stair"
+  },
+  {
+   "id": "scene/toneMark",
+   "kind": "scene",
+   "source": "client/world/scene.ts",
+   "symbol": "toneMark",
+   "what": "The five tone marks"
+  },
+  {
+   "id": "character/human",
+   "kind": "character",
+   "source": "client/char/human.ts",
+   "symbol": "human",
+   "what": "Every person: body, robe, hair, face, from an outfit record"
+  },
+  {
+   "id": "character/staff",
+   "kind": "character",
+   "source": "client/char/human.ts",
+   "symbol": "staff",
+   "what": "Bell-staff"
+  },
+  {
+   "id": "character/warden",
+   "kind": "character",
+   "source": "client/char/human.ts",
+   "symbol": "warden",
+   "what": "The Hushwarden"
+  },
+  {
+   "id": "beast/beastMesh",
+   "kind": "beast",
+   "source": "client/char/beasts.ts",
+   "symbol": "beastMesh",
+   "what": "Bristleback, veilcat and reed stalker with rigs"
+  },
+  {
+   "id": "animation/ACT_TIME",
+   "kind": "animation",
+   "source": "client/char/pose.ts",
+   "symbol": "ACT_TIME",
+   "what": "All poses and their timing; blended in code, no clips"
+  },
+  {
+   "id": "texture/paintAtlas",
+   "kind": "texture",
+   "source": "client/gfx/atlas.ts",
+   "symbol": "paintAtlas",
+   "what": "Leaves, faces, particles; painted to a 1024 canvas at start"
+  },
+  {
+   "id": "texture/noiseTexture",
+   "kind": "texture",
+   "source": "client/gfx/atlas.ts",
+   "symbol": "noiseTexture",
+   "what": "Tiling noise for ground, water, fog and cloud"
+  },
+  {
+   "id": "shader/WORLD_FS",
+   "kind": "shader",
+   "source": "client/gfx/shaders.ts",
+   "symbol": "WORLD_FS",
+   "what": "Solid, skinned and instanced surfaces"
+  },
+  {
+   "id": "shader/WATER_FS",
+   "kind": "shader",
+   "source": "client/gfx/shaders.ts",
+   "symbol": "WATER_FS",
+   "what": "Water"
+  },
+  {
+   "id": "shader/SKY_FS",
+   "kind": "shader",
+   "source": "client/gfx/shaders.ts",
+   "symbol": "SKY_FS",
+   "what": "Sky, cloud, sun, moon and far ridges"
+  },
+  {
+   "id": "shader/DECAL_FS",
+   "kind": "shader",
+   "source": "client/gfx/shaders.ts",
+   "symbol": "DECAL_FS",
+   "what": "Ground markings"
+  },
+  {
+   "id": "shader/AO_FS",
+   "kind": "shader",
+   "source": "client/gfx/shaders.ts",
+   "symbol": "AO_FS",
+   "what": "Ambient occlusion"
+  },
+  {
+   "id": "icon/itemIcon",
+   "kind": "icon",
+   "source": "client/ui/dom.ts",
+   "symbol": "itemIcon",
+   "what": "Item and chime icons as inline SVG"
+  },
+  {
+   "id": "sound/step",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "step",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/jump",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "jump",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/land",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "land",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/swing",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "swing",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/beat",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "beat",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/hit",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "hit",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/heavy",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "heavy",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/post",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "post",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/hurt",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "hurt",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/block",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "block",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/parry",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "parry",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/dodge",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "dodge",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/step2",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "step2",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/ember",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "ember",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/burst",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "burst",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/dart",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "dart",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/slam",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "slam",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/pool",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "pool",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/shell",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "shell",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/hush",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "hush",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/grunt",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "grunt",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/paw",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "paw",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/squawk",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "squawk",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/hiss",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "hiss",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/toll",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "toll",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/great",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "great",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/gather",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "gather",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/chest",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "chest",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/crack",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "crack",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/door",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "door",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/light",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "light",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/hammer",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "hammer",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/sweep",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "sweep",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/breath",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "breath",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/coin",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "coin",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/hover",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "hover",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/click",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "click",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/open",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "open",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/close",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "close",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/no",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "no",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/talk",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "talk",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/quest",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "quest",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/done",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "done",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/rise",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "rise",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/fall",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "fall",
+   "what": "Synthesised effect"
+  },
+  {
+   "id": "sound/ringhit",
+   "kind": "sound",
+   "source": "client/audio/audio.ts",
+   "symbol": "ringhit",
+   "what": "Synthesised effect"
+  }
+ ]
+}
