@@ -96,7 +96,8 @@ function step(m: Mover, i: MoveInput, zone: Zone, dt: number) {
       m.vx += (-ux * s - m.vx) * k; m.vz += (-uz * s - m.vz) * k
     }
   }
-  m.x = nx; m.z = nz
+  // Last word: a boulder or a slope on the border must not nudge anyone past it.
+  m.x = clamp(nx, b.x0, b.x1); m.z = clamp(nz, b.z0, b.z1)
 
   const surf = zone.water ? zone.water(nx, nz) : -Infinity
   // Deep water carries the swimmer at chest height.

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { suite, out } from './lib.mjs'
 // Plays the whole story through the real game loop, interface and combat. Only long walks are skipped.
-const mid = join(out, 'mid.json')
+const mid = join(out, 'mid.json'), last = join(out, 'last.json')
 const step = async (p) => p.evaluate(() => { const s = unrung.game.solo, id = Object.keys(s.quests).find((q) => /^m\d$/.test(q) && !s.quests[q].done); return id ? id + ':' + s.quests[id].step : 'none' })
 const equip = (p) => p.evaluate(() => {
     const { game: G, ui } = unrung, s = () => G.solo
@@ -36,7 +36,7 @@ await suite('story', [['chapters one to six: the rite, the drills, the bamboo, t
   await go('m1:2', () => story.talk('sui')); eq(await p.evaluate(() => unrung.game.solo.chimes.map((c) => c.id)), ['firstlight'], 'first chime')
   await go('m2:0', () => story.talk('tuo')); await go('m2:1', () => story.gather('dewgrass', 3)); await go('m2:2', () => { unrung.ui.open('chimes') }); await p.locator('[data-k=Feed]').click(); await p.locator('[data-k=Wear]').click(); await p.keyboard.press('Escape')
   await go('m3:0', () => story.talk('hai')); await go('m3:1', () => { put(47, -48); for (let i = 0; i < 6; i++) { unrung.input.live = true; unrung.game.m.yaw = Math.PI; unrung.input.press('strike'); run(0.7) } }); await go('m3:2', () => { for (let i = 0; i < 2; i++) { unrung.game.cam.yaw = unrung.game.m.yaw = Math.PI; unrung.input.live = true; unrung.input.press('c1'); run(2.5) } }); await go('m3:3', () => story.talk('hai'))
-  await go('m4:0', () => put(100, 6)); await p.evaluate(() => { unrung.game.gain({ salve: 3, riceCake: 6 }) })
+  await go('m4:0', () => { put(100, 6); run(2) }); await p.evaluate(() => { unrung.game.gain({ salve: 3, riceCake: 6 }) })
   await go('m4:1', () => { const G = unrung.game; for (const [x, z] of [[112, 20], [88, 30], [118, -24], [70, 40], [120, 40], [86, -20]]) { if (G.solo.quests.m4.step > 1) break; put(x, z); run(1); const B = [...G.sim.foes.values()].filter((f) => f.kind === 'bristleback'); for (const b of B) { if (G.solo.quests.m4.step > 1) break; put(b.x + 6, b.z); story.fight('bristleback', 60); run(1); G.solo.hp = G.me.hp = G.me.maxHp; G.solo.breath = G.me.breath = G.me.maxBreath } } })
   await go('m4:2', () => { put(121, 10.4); for (let i = 0; i < 20 && unrung.game.inCombat; i++) run(1); use('deadBell'); unrung.ui.closeAll() }); await go('m4:3', () => story.talk('wen'))
   await go('m5:0', () => story.talk('tuo')); // Ore picked up on the way may already have finished this step, as it should.
@@ -44,12 +44,12 @@ await suite('story', [['chapters one to six: the rite, the drills, the bamboo, t
   // Cast at the anvil through the real minigame.
   await go('m5:3', () => { const G = unrung.game; G.gain({ copperGrit: 6, horn: 3, resin: 4 }, 30); G.solo.breath = G.me.breath = G.me.maxBreath })
   for (let i = 0; i < 5 && await step(p) === 'm5:3'; i++) {
-    await p.evaluate(() => { const G = unrung.game; put(-21.2, 23); run(0.5); if (G.prompt?.id !== 'anvil') throw new Error('no anvil prompt: ' + G.prompt?.id); G.prompt.run(); unrung.ui.sel.mould = 'bronzeskin'; unrung.ui.redraw() })
+    await p.evaluate(() => { const G = unrung.game; put(-21.2, 23); for (let q = 0; q < 40 && G.inCombat; q++) run(1); const A = [...G.around()].find((i) => i.id === 'anvil'); if (A) G.m.yaw = Math.atan2(A.x - G.m.x, A.z - G.m.z); run(0.1); if (G.prompt?.id !== 'anvil') throw new Error('no anvil prompt: ' + G.prompt?.id); G.prompt.run(); unrung.ui.sel.mould = 'bronzeskin'; unrung.ui.redraw() })
     await p.locator('[data-k=pour]').click(); await p.evaluate(() => new Promise((done) => { const go = () => { const m = document.querySelector('.gauge i'); if (Math.abs(parseFloat(m.style.left) - 50) < 14) { document.querySelector('.trial .btn.main').click(); done() } else requestAnimationFrame(go) }; go() }))
     await p.getByRole('button', { name: 'Good' }).click(); await p.evaluate(() => { unrung.ui.closeAll(); const G = unrung.game; G.gain({ copperGrit: 6, horn: 3, resin: 4 }, 30); G.solo.breath = G.me.breath = G.me.maxBreath })
   }
-  await go('m6:0', () => put(-52, -72))
-  await p.evaluate(() => { const G = unrung.game; put(-52, -72.5); use('quiet'); for (let i = 0; i < 80 && G.solo.lining < 60; i++) { run(5); if (G.solo.breath < 1) { G.solo.pearls++; G.op({ op: 'crush' }); G.op({ op: 'crush' }); G.gain({}, 6) } } if (G.solo.lining < 60) throw new Error('lining ' + G.solo.lining); G.rise(); G.gain({ lotus: 1 }); G.solo.breath = G.me.breath = G.me.maxBreath; unrung.ui.open('self') })
+  await go('m6:0', () => { put(-52, -72); run(2) })
+  await p.evaluate(() => { const G = unrung.game; put(-52, -72.5); for (let q = 0; q < 40 && G.inCombat; q++) run(1); use('quiet'); for (let i = 0; i < 80 && G.solo.lining < 60; i++) { run(5); if (G.solo.breath < 1) { G.solo.pearls++; G.op({ op: 'crush' }); G.op({ op: 'crush' }); G.gain({}, 6) } } if (G.solo.lining < 60) throw new Error('lining ' + G.solo.lining); G.rise(); G.gain({ lotus: 1 }); G.solo.breath = G.me.breath = G.me.maxBreath; unrung.ui.open('self') })
   await p.getByRole('button', { name: 'Break through' }).click(); await p.evaluate(() => new Promise((done) => { let hits = 0, armed = true; const go = () => { const b = document.querySelector('.trial'), r = +(b?.querySelectorAll('circle')[1]?.getAttribute('r') ?? 0); if (!b || b.dataset.end) return done(); if (armed && Math.abs(r - 44) < 5) { b.querySelector('.btn.main').click(); hits++; armed = false } if (r > 90) armed = true; requestAnimationFrame(go) }; go() })); await p.getByRole('button', { name: 'Stand up' }).click()
   eq(await p.evaluate(() => unrung.game.solo.stage), 1, 'stage after breakthrough')
   await go('m6:2', () => story.talk('zhi'))
@@ -65,7 +65,12 @@ await suite('story', [['chapters one to six: the rite, the drills, the bamboo, t
   console.log('     boss fell after', await p.evaluate(() => Math.round(window.bossTime)), 's of simulated play, with', await p.evaluate(() => `${unrung.game.me.hp | 0} health and ${unrung.game.solo.items.salve ?? 0} salves left`))
   await go('m8:1', () => { put(2, -75.2); use('clapper'); unrung.ui.closeAll(); run(1) })
   await go('m9:0', () => { put(0, 6); use('caveExit'); story.until(() => unrung.game.zone.id === 'mountain', 5, 'leaving'); story.talk('sui') })
+  writeFileSync(last, JSON.stringify(await p.evaluate(() => unrung.game.solo)))
   await go('m9:1', () => { put(0, 3.4); use('greatBell') }); await p.getByText('No more names').click(); await p.getByRole('button', { name: 'Leave it', exact: true }).click(); await p.evaluate(() => { story.until(() => unrung.game.mode === 'play', 60, 'the ending') })
   if (await step(p) === 'm9:2') await p.evaluate(() => story.talk('tuo'))
   eq(await step(p), 'none', 'story finished'); ok(await p.evaluate(() => unrung.game.solo.flags.unrung === 1), 'the choice is remembered')
+}], ['the other ending', async ({ open, eq, ok }) => {
+  const p = await open(); await p.evaluate((s) => { unrung.game.begin(s, 1, false); unrung.ui.closeAll() }, JSON.parse(readFileSync(last, 'utf8'))); await p.waitForFunction(() => unrung.game.mode === 'play'); await equip(p); const go = player(p, eq)
+  await go('m9:1', () => { put(0, 3.4); use('greatBell') }); await p.getByText('Let Elder Sui').click(); await p.getByRole('button', { name: 'Ring it', exact: true }).click(); await p.evaluate(() => { story.until(() => unrung.game.mode === 'play', 60, 'the ending') }); if (await step(p) === 'm9:2') await p.evaluate(() => story.talk('tuo'))
+  eq(await step(p), 'none', 'story finished'); ok(await p.evaluate(() => unrung.game.solo.flags.rung === 1 && !unrung.game.solo.flags.unrung), 'the choice is remembered')
 }]])

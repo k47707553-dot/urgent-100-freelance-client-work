@@ -108,7 +108,9 @@ export function mountainPlants(): Plant[] {
     const x = s[0] + Math.cos(a) * (4 + r() * 3), z = s[1] + Math.sin(a) * (4 + r() * 8)
     if (pathAt(x, z) < 0.05 && Math.hypot(x - BRIDGE.x, z - BRIDGE.z) > 6) put('rock', x, z, 0.5 + r() * 0.9)
   }
-  return (plants = out)
+  // Boulders bed into a slope, and none hang on a cliff face.
+  for (const p of out) if (p.kind === 'rock') { const n = slopeAt(p.x, p.z); p.y -= Math.min(0.85, (Math.sqrt(Math.max(0, 1 - n * n)) / Math.max(n, 0.2)) * 0.55) * p.s }
+  return (plants = out.filter((p) => p.kind !== 'rock' || slopeAt(p.x, p.z) > 0.58))
 }
 const WORLD_IN = HALF - 14
 

@@ -14,7 +14,7 @@ import type { QuestId } from '../../shared/data/quests.ts'
 import { CACHES, CHESTS, NODES, QUIET_PLACES, STONES, STONE_ORDER, STONE_TONES } from '../../shared/data/world.ts'
 import { clamp, dist2, smooth, wrapAngle } from '../../shared/math.ts'
 import type { P2 } from '../../shared/math.ts'
-import { addChime, hunger, owned } from '../../shared/rules/chimes.ts'
+import { addChime, hunger, owned, HUNGER_USE } from '../../shared/rules/chimes.ts'
 import { breathRegen, chimePower, maxBreath, maxHp, rankName, strikePower, temper } from '../../shared/rules/cultivation.ts'
 import { count, give } from '../../shared/rules/inventory.ts'
 import { applyOp } from '../../shared/rules/ops.ts'
@@ -396,7 +396,7 @@ export class Game {
     }
     const why = this.sim.sound(this.me, id, o.level, o.satiety, dir, pitch)
     if (why) { this.shell.toast(why, 'warn'); this.snd.play('no') }
-    else if (why === null) { o.satiety = Math.max(0, o.satiety - 1.2); this.m.yaw = dir }
+    else if (why === null) { o.satiety = Math.max(0, o.satiety - HUNGER_USE); this.m.yaw = dir }
   }
   private posts(how: 'strike' | ChimeId) {
     if (this.zone.id !== 'mountain') return

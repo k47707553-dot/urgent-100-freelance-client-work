@@ -84,7 +84,7 @@ export class Effects {
       else this.add({ x: s.x, y: s.y, z: s.z, cell: CELL.streak, type: 1, r: 1.2, gr: 1.6, b: 1.3, a: 0.9, s0: 0.17, s1: 0.03, max: 0.16, rot: 0 })
     }
     for (const f of sim.foes.values()) {
-      if (f.state === 'windup' && f.move === 'charge') this.decals.push({ kind: 3, x: f.x, y: f.y, z: f.z, r: 12, h: 2.2, rot: f.yaw, t: 1 - f.t / 0.95, extra: 0, c: [1.9, 0.5, 0.15], a: 1 })
+      if (f.state === 'windup' && f.move === 'charge') this.decals.push({ kind: 3, x: f.x, y: f.y, z: f.z, r: 12, h: 2.2, rot: f.yaw, t: 1 - f.t / 0.95, extra: 0, c: [0.95, 0.2, 0.06], a: 1 })
       else if (f.state === 'windup' && f.kind === 'hushwarden') { const m = f.move; if (m === 'sweep') this.decals.push({ kind: 4, x: f.x, y: f.y, z: f.z, r: 5, h: 2.5, rot: f.yaw, t: Math.min(1, 1 - f.t / 1), extra: 1.3, c: [1.8, 0.5, 0.15], a: 1 }); else if (m === 'slam') this.decals.push({ kind: 5, x: f.x, y: f.y, z: f.z, r: 3.4, h: 2.5, rot: clock, t: 1, extra: 0, c: [1.9, 0.8, 0.2], a: 1 }); else if (m === 'rush') this.decals.push({ kind: 3, x: f.x, y: f.y, z: f.z, r: 14, h: 2.5, rot: f.yaw, t: 1 - f.t, extra: 0, c: [1.9, 0.5, 0.15], a: 1 }) }
       if (f.burnT > 0 && R() < dt * 24) this.flame(f.x + spread(0.4), f.y + R() * FOES[f.kind].h, f.z + spread(0.4), 0.8)
       if (f.seen > 0 && f.kind === 'veilcat' && R() < dt * 10) this.add({ x: f.x + spread(0.5), y: f.y + R(), z: f.z + spread(0.5), vy: 0.6, r: 0.5, gr: 0.9, b: 1.8, a: 0.8, s0: 0.05, s1: 0.01, max: 0.7 })

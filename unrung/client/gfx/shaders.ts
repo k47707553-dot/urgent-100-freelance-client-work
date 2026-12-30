@@ -83,7 +83,7 @@ void main(){
 #ifdef INST
   float s=iA.w,cy=cos(iB.x),sy=sin(iB.x);
   #ifdef GRASS
-  float dc=distance(iA.xz,uCam.xz);vFade=1.-smoothstep(uFar*.6,uFar,dc);s*=vFade;
+  float dc=distance(iA.xz,uCam.xz);vFade=1.-smoothstep(uFar*.6,uFar,dc);s*=vFade*smoothstep(.7,2.6,distance(iA.xyz+vec3(0.,.5,0.),uCam)); // blades shrink away from the lens
   #endif
   p*=vec3(s,s*iB.y,s);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);n=vec3(n.x*cy+n.z*sy,n.y,-n.x*sy+n.z*cy);
   p+=iA.xyz;col.rgb*=iC.rgb;
@@ -342,9 +342,12 @@ void main(){
 export const DECAL_VS = `in vec3 aPos;${COMMON}uniform vec4 uBox;uniform vec4 uRot;void main(){vec3 p=aPos*uBox.w;p.y=aPos.y*uRot.z;p=vec3(p.x*uRot.x+p.z*uRot.y,p.y,-p.x*uRot.y+p.z*uRot.x)+uBox.xyz;gl_Position=uVP*vec4(p,1.);}`
 export const DECAL_FS = `
 out vec4 o;${COMMON}${NOISE}uniform sampler2D uDepth;uniform vec2 uRes;uniform mat4 uInv;uniform vec4 uBox,uRot,uTintA;uniform vec4 uShape; // kind, progress, extra
+vec3 at(vec2 q){vec4 a=uInv*vec4(q*2.-1.,texture(uDepth,q).r*2.-1.,1.);return a.xyz/a.w;}
 void main(){
-  vec2 q=gl_FragCoord.xy/uRes;vec4 a=uInv*vec4(q*2.-1.,texture(uDepth,q).r*2.-1.,1.);vec3 w=a.xyz/a.w-uBox.xyz;
-  vec3 up=normalize(cross(dFdx(w),dFdy(w)));
+  vec2 q=gl_FragCoord.xy/uRes;vec3 g=at(q),w=g-uBox.xyz;
+  // Surface direction from the nearer neighbour on each side, so outlines do not speckle.
+  vec2 e=2./uRes;vec3 r0=at(q+vec2(e.x,0.))-g,l0=g-at(q-vec2(e.x,0.)),u0=at(q+vec2(0.,e.y))-g,d0=g-at(q-vec2(0.,e.y));
+  vec3 up=normalize(cross(dot(r0,r0)<dot(l0,l0)?r0:l0,dot(u0,u0)<dot(d0,d0)?u0:d0));
   if(abs(w.y)>uRot.z||abs(up.y)<.62)discard; // ground only, never painted up a person
   vec2 p=vec2(w.x*uRot.x-w.z*uRot.y,w.x*uRot.y+w.z*uRot.x)/uBox.w;float r=length(p),an=atan(p.x,p.y),k=0.;if(r>1.)discard;
   float n=nz(p*.4+uTime*.03).r;int m=int(uShape.x+.5);float t=uShape.y;

@@ -10,7 +10,7 @@ shared/   Pure TypeScript. No DOM, no Node. Used by client AND server
   sim/      Character controller and the combat simulation (enemy AI, damage, projectiles)
   world/    Terrain height function, layout, colliders, zones
   net/      Message types and validators
-client/   gfx (renderer), world (meshes), char (rigs, animation), audio, ui, game (glue)
+client/   gfx (renderer), world (meshes), char (rigs, animation), audio, ui, net (co-op), game (loop, camera, input)
 server/   HTTP + WebSocket (RFC 6455), rooms, SQLite store
 scripts/  build.ts: strips types, bundles to one self-contained HTML file
 tests/    unit (node --test), e2e (Playwright)
@@ -34,6 +34,14 @@ ambient occlusion → bloom → light shafts → tone map and grade. Quality pre
 * **Co-op** state belongs to the server. Clients send *intent* (move, strike, sound chime, offer trade). The server checks speed
   and bounds, owns cooldowns, breath, damage, drops, currency and trades, rate-limits each socket and caps message size.
   Identity is a random token, stored hashed.
+
+## Co-op session
+The server runs an expedition at 30 steps a second and sends snapshots; the client shows others about 0.13 s behind and predicts its own
+moves. A dropped player keeps their place for 60 seconds, and the client retries by itself. Trades are one database transaction,
+and any change to an offer breaks both seals. Browser connections are accepted only from the server's own page or `ORIGINS`.
+
+## Assets
+Everything is generated at start-up from code, listed in `asset-manifest.json` and checked by a unit test.
 
 ## Saves
 `{version, savedAt, checksum, data}` in three slots, each with a backup. A write is read back and validated before the backup

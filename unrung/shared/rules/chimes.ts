@@ -9,7 +9,8 @@ import type { GameState, OwnedChime, Result } from './state.ts'
 
 export const FEED = 40
 /** Satiety lost per in-game hour, and per sounding. */
-export const HUNGER_HOUR = 1.1, HUNGER_USE = 1.2
+export const HUNGER_HOUR = 1.1
+export const HUNGER_USE = 1.2
 export const owned = (s: GameState, id: ChimeId): OwnedChime | undefined => s.chimes.find((c) => c.id === id)
 export const levelPower = (level: number) => 1 + (level - 1) * 0.2
 export const hungerPower = (satiety: number) => (satiety <= 0 ? 0 : satiety < 25 ? 0.6 : 1)

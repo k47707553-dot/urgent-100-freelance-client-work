@@ -161,10 +161,10 @@ export async function buildMountain(R: Renderer, onStep: (t: number, what: strin
   g.at(48, 4.4, 148, () => { for (let i = 0; i < 9; i++) { g.paint('#5b4634', MAT.wood); g.box(0.3, 5, 0.3, -9 + i * 2.2, -3, 0); if (i < 8) { g.paint(i % 2 ? '#6b5440' : '#4f7a86', MAT.wood); g.box(1.9, 1.4, 0.14, -7.9 + i * 2.2, -1 + (i % 3) * 0.3, 0) } } g.paint('#6b5440', MAT.wood); g.box(20, 0.14, 1.1, 0, 1.5, 0); g.box(20, 0.08, 0.08, 0, 2.4, 0.5) }, 0.5)
   // Cave mouth behind the falls, grotto alcove, stairhead, spring basin and mats.
   const gr = (x: number, z: number, s: number, sy = 1, y = H(x, z), sd = 3) => { const r = rng(sd + x); g.paint('#5f665f', MAT.rock); g.at(x, y, z, () => g.blob(s, s * sy, s, 12, (n) => 0.8 + noise(n[0] * 2 + x, n[1] * 2 + n[2] * 2) * 0.4, true), r() * 6) }
-  gr(-116.5, -128, 2.6, 1.5); gr(-107.5, -130.5, 2.6, 1.4); gr(-112, -131.5, 3, 0.9, H(-112, -131) + 5.2)
+  const sill = H(-111.5, -127.5); gr(-115.6, -129.4, 2.5, 1.9, sill + 0.6); gr(-108.2, -130.4, 2.5, 1.8, sill + 0.6); gr(-112, -131.6, 3.6, 0.7, sill + 5.4); gr(-117.4, -131.4, 2.8, 1.6, sill + 3); gr(-106.4, -132.4, 2.8, 1.6, sill + 3)
   g.paint([0.004, 0.006, 0.007], MAT.matte); g.at(-112, H(-111.5, -127.5) - 0.3, -130, () => { g.box(5, 5, 0.4) }, 0.14)
   for (const [x, z, s, h] of [[122.6, 97.5, 2.4, 1.3], [129.8, 97.5, 2.4, 1.4], [121.8, 101.6, 2.9, 1.5], [131.6, 101.6, 2.9, 1.3], [126.6, 105.6, 3.7, 1.3]]) gr(x, z, s, h)
-  gr(126.6, 101, 4.6, 0.5, H(126, 101) + 5.6)
+  gr(126.6, 101.4, 5.4, 0.52, H(126, 101) + 4.3)
   put((x: number, y: number, z: number) => { g.paint('#6f7a72', MAT.stone); for (let i = 0; i < 7; i++) g.box(3.4, 0.5, 0.6, x, y - 0.35 - i * 0.24, z - 1.5 - i * 0.55); for (const s of [-1, 1]) { g.box(0.6, 2.7, 0.6, x + s * 2.1, y - 0.3, z - 1.2, 0.85); g.box(0.4, 0.8, 5, x + s * 2, y - 0.9, z - 3.6) } g.box(5.4, 0.5, 0.7, x, y + 2.3, z - 1.2); g.paint([0.004, 0.008, 0.009], MAT.matte); g.quad([x - 1.8, y + 0.02, z - 2], [x + 1.8, y + 0.02, z - 2], [x + 1.8, y + 0.02, z - 5.6], [x - 1.8, y + 0.02, z - 5.6], [0, 1, 0]) }, SPOTS.stairStone[0], SPOTS.stairStone[1] - 2.5)
   put((x, y, z) => { g.paint('#6d8a8a', MAT.stone); g.at(x, y, z, () => { g.box(0.9, 1.5, 0.3, 0, -0.1, 0, 0.8); g.paint([0.2, 1.1, 1.0], MAT.glow); g.at(0, 0.95, 0.16, () => g.lathe([[0.16, 0], [0.19, 0.015], [0.16, 0.03]], 18), 0, Math.PI / 2) }) }, SPOTS.stairStone[0], SPOTS.stairStone[1])
   put((x, y, z) => { g.at(x - 1.6, y, z - 2.6, () => { g.paint('#7f8a80', MAT.stone); for (let i = 0; i < 13; i++) { const a = (i / 13) * 6.283; g.at(Math.cos(a) * 2.5, -0.15, Math.sin(a) * 2, () => g.blob(0.55, 0.36, 0.5, 8, undefined, true), a) } }) }, SPOTS.spring[0], SPOTS.spring[1])
@@ -213,7 +213,7 @@ function nodeMeshes(gl: GL): Record<string, Mesh> {
 
 export function buildHollow(R: Renderer): Scene {
   const gl = R.gl, items: Item[] = [], live: Record<string, Item> = {}, lamps: Light[] = []
-  items.push(ground(sheet(gl, -26, -92, 30, 14, 112, 212, caveHeight, (x, z) => { const d = caveSdf(x, z); return [0.12, smooth(-5, -9, d) * 0.8 * (z < -45 ? 1 : 0), 0.45 * smooth(-0.2, -2.5, d), clamp(0.55 - d * 0.1, 0.25, 1)] }, 0), 2, -39, 130))
+  items.push(ground(sheet(gl, -26, -92, 30, 14, 112, 212, caveHeight, (x, z) => { const d = caveSdf(x, z); return [0.3 + noise(x * 0.16 + 9, z * 0.16) * 0.7, smooth(-5, -9, d) * 0.8 * (z < -45 ? 1 : 0), 0.45 * smooth(-0.2, -2.5, d), clamp(0.55 - d * 0.1, 0.25, 1)] }, 0), 2, -39, 130))
   const g = new Geo(), r = rng(44)
   // Roof, stalactites and stalagmites along the walls.
   const from = g.pos.length / 3; g.paint('#4a544f', MAT.rock); const n = 40, m = 76

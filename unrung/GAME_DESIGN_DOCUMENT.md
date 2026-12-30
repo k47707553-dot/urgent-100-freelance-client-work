@@ -73,7 +73,10 @@ Merchants pay 40%. Repeatable sources: gathering nodes (regrow each dawn), bount
 ## 7. Structure
 Nine main quests, four side quests, two repeatables, six listening stones, hidden sites. Two endings.
 Co-op is **separate**: *The Drowned Stair*, an expedition for 1–4 players on the server, with its own server-owned satchel.
-Nothing done there can change solo story progress.
+Nothing done there can change solo story progress. Three terraces of beasts; someone who falls can be helped up by a companion;
+rewards are granted by the server when all three are cleared, and leaving early pays nothing.
+
+Falling in the solo game costs a tenth of the pearls carried and two hours. Items, chimes and progress are kept.
 
 ## 8. Art and sound direction
 *Ink-wash and verdigris.* Persimmon maples, gold ginkgo and celadon bamboo against layered mist. Menus are paper scrolls with

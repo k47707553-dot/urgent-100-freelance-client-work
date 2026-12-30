@@ -24,6 +24,7 @@ declare module 'node:fs' {
   export function mkdirSync(p: string, o?: { recursive: boolean }): void
   export function existsSync(p: string): boolean
   export function mkdtempSync(p: string): string
+  export function readdirSync(p: string): string[]
   export function rmSync(p: string, o?: { recursive?: boolean; force?: boolean }): void
 }
 declare module 'node:path' {
@@ -65,3 +66,5 @@ declare class Buffer extends Uint8Array {
   readUInt16BE(o: number): number; writeUInt16BE(v: number, o: number): void; readUInt32BE(o: number): number; writeUInt32BE(v: number, o: number): void
   toString(e?: string, a?: number, b?: number): string; subarray(a?: number, b?: number): Buffer
 }
+
+interface ImportMeta { dirname: string }

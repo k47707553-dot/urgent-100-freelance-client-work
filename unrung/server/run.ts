@@ -4,7 +4,7 @@ import type { FoeKind } from '../shared/data/foes.ts'
 import type { ItemId } from '../shared/data/items.ts'
 import { clamp, dist2 } from '../shared/math.ts'
 import type { ClientMsg, FieldRow, FighterRow, FoeRow, ServerMsg, ShotRow, Snap } from '../shared/net/protocol.ts'
-import { owned } from '../shared/rules/chimes.ts'
+import { owned, HUNGER_USE } from '../shared/rules/chimes.ts'
 import { breathRegen, chimePower, maxBreath, maxHp, strikePower } from '../shared/rules/cultivation.ts'
 import type { GameState } from '../shared/rules/state.ts'
 import { CombatSim, newFighter } from '../shared/sim/combat.ts'
@@ -62,7 +62,7 @@ export class Run {
       case 'chime': {
         const c = s.worn[q.slot], o = c && owned(s, c); if (!c || !o) return
         const why = this.sim.sound(f, c, o.level, o.satiety, q.dir, q.pitch)
-        if (why === null) { o.satiety = Math.max(0, o.satiety - 0.6); if (CHIMES[c].effect.type === 'step') m.budget += 7 }
+        if (why === null) { o.satiety = Math.max(0, o.satiety - HUNGER_USE / 2); if (CHIMES[c].effect.type === 'step') m.budget += 7 }
       }
     }
   }
