@@ -23,6 +23,7 @@ declare module 'node:fs' {
   export function writeFileSync(p: string, d: string | Uint8Array): void
   export function mkdirSync(p: string, o?: { recursive: boolean }): void
   export function existsSync(p: string): boolean
+  export function mkdtempSync(p: string): string
   export function rmSync(p: string, o?: { recursive?: boolean; force?: boolean }): void
 }
 declare module 'node:path' {
@@ -52,7 +53,7 @@ declare module 'node:assert/strict' {
   const a: {
     (v: unknown, m?: string): void; ok(v: unknown, m?: string): void; equal(a: unknown, b: unknown, m?: string): void
     notEqual(a: unknown, b: unknown, m?: string): void; deepEqual(a: unknown, b: unknown, m?: string): void
-    throws(f: () => void): void
+    throws(f: () => void, m?: RegExp): void
   }
   export default a
 }

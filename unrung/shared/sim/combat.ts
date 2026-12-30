@@ -212,7 +212,7 @@ export class CombatSim {
     this.tickShots(dt)
     this.tickFields(dt)
   }
-  private tickFighter(p: Fighter, dt: number) {
+  tickFighter(p: Fighter, dt: number) {
     p.comboT += dt; p.guardT += dt; p.lastToneT += dt; p.hurtT += dt
     p.strikeCd = Math.max(0, p.strikeCd - dt); p.busy = Math.max(0, p.busy - dt); p.iframe = Math.max(0, p.iframe - dt)
     if (p.shellT > 0 && (p.shellT -= dt) <= 0) p.shell = 0

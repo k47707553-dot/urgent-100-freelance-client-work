@@ -240,7 +240,7 @@ export class Renderer {
         for (const i of l) this.drawItem(p, i)
       }
       const p = this.use('dInst'); this.common(p, e, time, []); gl.uniformMatrix4fv(p.u.uLVP, false, VP)
-      for (const b of batches) if (b.shadow && !(b.ground && c)) this.drawBatch(b, pl, c ? 170 : 40, c === 1)
+      for (const b of batches) if (b.shadow && !(b.ground && c)) this.drawBatch(b, pl, c || dir[1] < 0.35 ? 170 : 60, true)
     }
     gl.disable(gl.POLYGON_OFFSET_FILL)
   }

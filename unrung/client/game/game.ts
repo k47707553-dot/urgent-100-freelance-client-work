@@ -68,11 +68,12 @@ export interface Shell {
 }
 export interface Interact { id: string; x: number; y: number; z: number; r: number; label: string; run: () => void }
 export interface Talk { npc: NpcId; node: Node; line: number; choices: { text: string; i: number }[]; closing: boolean }
+type Deed = { k: 'strike'; yaw: number } | { k: 'guard'; on: boolean } | { k: 'dodge'; dx: number; dz: number } | { k: 'chime'; slot: number; dir: number; pitch: number } | { k: 'revive'; on: boolean }
 /** What a co-op connection must offer the game while an expedition runs. */
 export interface Remote {
   id: number; state: GameState; names: Map<number, { name: string; robe: string }>
   move(m: Mover, bits: number): void
-  act(a: { k: 'strike' | 'dodge' | 'guard' | 'chime' | 'revive'; [k: string]: unknown }): void
+  act(a: Deed): void
   op(o: Op): void
   tick(g: Game, dt: number): void
   leave(): void
@@ -128,7 +129,7 @@ export class Game {
   }
   title() {
     this.leaveTalk(); this.cine = null; this.remote?.leave(); this.remote = null
-    this.mode = 'title'; this.solo = newGame(); this.solo.time = 17.7; this.enter('mountain', SPOTS.start, 0); this.fadeV = 1; this.fadeTo = 0; this.snd.setMood('title')
+    this.mode = 'title'; this.solo = newGame(); this.solo.time = 16.8; this.enter('mountain', SPOTS.start, 0); this.fadeV = 1; this.fadeTo = 0; this.snd.setMood('title')
   }
   begin(s: GameState, slot: number, fresh: boolean) {
     this.solo = s; this.slot = slot; this.mode = 'play'; this.paused = false; this.track = null; this.place = ''; this.lock = null; this.later = []; this.sitting = null; this.cine = null
@@ -181,6 +182,8 @@ export class Game {
     }
     return r
   }
+  /** Accepts work from the notice board. */
+  take(id: QuestId): QuestNews[] { return start(this.solo, id) }
   gain(items: Partial<Record<ItemId, number>>, pearls = 0) {
     for (const [k, n] of Object.entries(items) as [ItemId, number][]) { const got = give(this.solo, k, n); if (got) this.shell.toast(`${itemDef(k).name}${got > 1 ? ' ×' + got : ''}`, 'item'); if (got < n) this.shell.toast(`No room for more ${itemDef(k).name.toLowerCase()}.`, 'warn') }
     if (pearls) { this.solo.pearls += pearls; this.solo.tally.earned += pearls; this.shell.toast(`${pearls} pearl${pearls > 1 ? 's' : ''}`, 'item'); this.snd.play('coin') }
@@ -200,9 +203,9 @@ export class Game {
     const v = this.people?.get(id); if (!v) return
     this.mode = 'talk'; v.talking = true; this.input.clear(); this.m.vx = this.m.vz = 0
     this.setNode(id, talkNode(this.solo, id))
-    const a = Math.atan2(v.x - this.m.x, v.z - this.m.z), h = v.idle === 'sit' ? 0.95 : 1.55 * NPCS[id].look.height, side = 0.62
+    const a = Math.atan2(v.x - this.m.x, v.z - this.m.z), h = v.idle === 'sit' ? 0.95 : 1.55 * NPCS[id].look.height, side = 0.62, wide = Math.min(1, Math.max(0, innerWidth / innerHeight - 0.6))
     const cx = Math.cos(a), cz = -Math.sin(a)
-    this.cam.shot = { eye: [this.m.x - Math.sin(a) * 0.9 + cx * side * -1.35, this.m.y + 1.72, this.m.z - Math.cos(a) * 0.9 + cz * side * -1.35], at: [v.x + cx * 0.25, v.y + h - 0.12, v.z + cz * 0.25], fov: 0.68, ease: 4 }
+    this.cam.shot = { eye: [this.m.x - Math.sin(a) * 0.15 - cx * side * 1.2, this.m.y + 1.66, this.m.z - Math.cos(a) * 0.15 - cz * side * 1.2], at: [v.x + cx * 0.32 * wide, v.y + h - 0.2, v.z + cz * 0.32 * wide], fov: 0.6 + (1 - wide) * 0.12, ease: 4 }
     // Whoever is nearer than the shot keeps the wall behind them out of the way.
     const e = this.cam.shot.eye; for (let i = 0; i < 6 && this.zone.height(e[0], e[2]) + 0.3 > e[1]; i++) e[1] += 0.3
     this.m.yaw = a
@@ -244,13 +247,12 @@ export class Game {
   /** Skipping still runs every step, so nothing the story needs is lost. */
   skipCine() { const c = this.cine; if (!c) return; this.cine = null; for (const [, f] of c.steps) f(); this.finishCine(c.end) }
   private finishCine(end: () => void) { this.cam.shot = null; this.mode = 'play'; end() }
-  private look(eye: V3, at: V3, fov = 0.8, ease = 60) { this.cam.shot = { eye, at, fov, ease } }
+  private look(eye: V3, at: V3, fov = 0.8, drift?: V3) { this.cam.cut({ eye, at, fov, drift }) }
   private opening() {
     this.playCine([
-      [0, () => { this.look([34, 44, 74], [0, 24, -10], 0.8); this.shell.caption('', 'Mount Hanlu, the last week of the leaves.', 4.5) }],
-      [0.05, () => { if (this.cam.shot) { this.cam.shot.eye = [16, 33, 44]; this.cam.shot.ease = 0.5 } }],
-      [5, () => { this.look([-8, 23.4, 15], [0, 23.6, -6], 0.8); this.shell.caption('', 'The Great Bell has not sounded in sixty years. Nobody will say why, and everybody has a reason.', 6) }],
-      [11.2, () => { this.look([-21, 21.7, 6.6], [-24.4, 21.4, 5.2], 0.7); this.shell.caption('Ren Qiu', 'Tonight the hall listens to me. I should wash the bronze off first.', 4.5) }],
+      [0, () => { this.look([38, 42, 66], [-4, 22, -14], 0.8, [-2.6, -0.7, -1.2]); this.shell.caption('', 'Mount Hanlu, the last week of the leaves.', 4.5) }],
+      [5, () => { this.look([-7, 22.2, 9], [0, 23.4, -6], 0.8, [0.35, 0.1, -0.3]); this.shell.caption('', 'The Great Bell has not sounded in sixty years. Nobody will say why, and everybody has a reason.', 6) }],
+      [11.2, () => { this.look([-21.6, 21.7, 6.4], [-24.4, 21.45, 5.1], 0.62, [0.1, 0, 0.12]); this.shell.caption('Ren Qiu', 'Tonight the hall listens to me. I should wash the bronze off first.', 4.5) }],
       [15.5, () => {}],
     ], () => { this.shell.hint('move') })
   }
@@ -261,7 +263,7 @@ export class Game {
       [0, () => { this.look([3.2, H + 1.8, -61.2], [0, H + 1.4, -65.4], 0.75); this.shell.caption('Elder Sui', 'Once, and gently.', 2.4) }],
       [2, () => { this.acting.play(this.hero, 'ring') }],
       [2.5, () => { this.snd.bell(293.7, 0.7, 5); this.fx.ring(0, H, -66, 5, [1.6, 1.3, 0.6], 1.6); this.fx.flash(0, H + 1.6, -65.5, 8, [1.8, 1.3, 0.6], 0.8) }],
-      [4.6, () => { this.look([13, 24.2, 13], [0, 24.4, -6], 0.8); this.cam.kick(0.1) }],
+      [4.6, () => { this.look([13, 24.2, 13], [0, 24.4, -6], 0.8, [0.2, 0.1, 0.3]); this.cam.kick(0.1) }],
       [5.6, () => { this.snd.play('great'); this.cam.kick(1); this.fx.ring(0, 20.4, -6, 34, [0.7, 1.7, 1.5], 3.2, { h: 7 }); this.fx.flash(0, 24, -6, 26, [0.9, 1.7, 1.5], 2.4); for (let i = 0; i < 60; i++) this.fx.dust(Math.sin(i) * 5, 20.4 + (i % 7), -6 + Math.cos(i) * 5, 1, 2) }],
       [8.4, () => { this.look([-1.1, H + 1.75, -62.2], [0.15, H + 1.55, -63.8], 0.6); this.shell.caption('', 'Something behind your ribs opens its eyes.', 3.5) }],
       [12, () => { this.look([3.5, H + 1.7, -61], [4.6, H + 1.55, -64], 0.6); this.shell.caption('Elder Sui', '…Come here, child.', 2.6) }],
@@ -370,7 +372,13 @@ export class Game {
   private strike() {
     const t = this.aim(4.6, 1.5); if (t) this.m.yaw = Math.atan2(t.x - this.m.x, t.z - this.m.z); else if (this.input.mx || this.input.mz) this.m.yaw = this.wish()
     this.me.yaw = this.m.yaw; this.armedT = 5
-    if (this.sim.strike(this.me)) { if (this.remote) this.remote.act({ k: 'strike', yaw: this.m.yaw }); this.posts('strike') }
+    if (this.remote) { if (this.dry(() => this.sim.strike(this.me))) { this.sim.events.push({ e: 'swing', who: this.me.id, n: this.me.combo, beat: false }); this.remote.act({ k: 'strike', yaw: this.m.yaw }) } return }
+    if (this.sim.strike(this.me)) this.posts('strike')
+  }
+  /** Runs an action against an empty field. In co-op the server decides what it hits. */
+  private dry<T>(f: () => T): T {
+    const S = this.sim, keep = [S.foes, S.shots, S.fields, S.events] as const; S.foes = new Map(); S.shots = []; S.fields = []; S.events = []
+    try { return f() } finally { [S.foes, S.shots, S.fields, S.events] = keep }
   }
   sound(slot: number) {
     const id = this.s.worn[slot]
@@ -381,7 +389,11 @@ export class Game {
     if (d.effect.type !== 'step' && t) dir = Math.atan2(t.x - this.m.x, t.z - this.m.z); else if (d.effect.type === 'cone' && (this.input.mx || this.input.mz)) dir = this.wish()
     if (bolt) { const e = this.cam.view; pitch = t ? Math.atan2(t.y + FOES[t.kind].h * 0.55 - this.m.y - 1.25, Math.max(1, dist2(t.x, t.z, this.m.x, this.m.z))) : clamp(-this.cam.pitch + 0.16, -0.6, 0.9); if (!t && e) dir = this.cam.yaw }
     this.armedT = 5
-    if (this.remote) { this.me.yaw = dir; this.m.yaw = dir; const why = this.sim.sound({ ...this.me, cds: { ...this.me.cds } }, id, o.level, o.satiety, dir, pitch); this.sim.events = []; this.sim.shots = this.sim.shots.filter((q) => q.id < 0); if (why) { this.shell.toast(why, 'warn'); this.snd.play('no') } else if (why === null) { this.remote.act({ k: 'chime', slot, dir, pitch }); this.acting.play(this.hero, d.effect.type === 'slam' ? 'slam' : d.effect.type === 'shell' ? 'brace' : 'cast') } return }
+    if (this.remote) {
+      const g: Fighter = { ...this.me, cds: { ...this.me.cds } }, why = this.dry(() => this.sim.sound(g, id, o.level, o.satiety, dir, pitch))
+      if (why) { this.shell.toast(why, 'warn'); this.snd.play('no') } else if (why === null) { Object.assign(this.me, g); this.m.yaw = dir; this.remote.act({ k: 'chime', slot, dir, pitch }) }
+      return
+    }
     const why = this.sim.sound(this.me, id, o.level, o.satiety, dir, pitch)
     if (why) { this.shell.toast(why, 'warn'); this.snd.play('no') }
     else if (why === null) { o.satiety = Math.max(0, o.satiety - 1.2); this.m.yaw = dir }
@@ -404,10 +416,17 @@ export class Game {
       else { const o = this.others.get(e.who); if (o && e.how === 'hit') o.act.play(o.p, 'hit') }
     }
     else if (e.e === 'burst' && e.look === 'ember' && !this.remote) this.brazier(e.x, e.z, 2.1)
-    else if (e.e === 'aggro') { this.shell.hint('fight'); if (this.sitting) this.rise() }
+    else if (e.e === 'aggro') { const f = this.sim.foes.get(e.foe); if (f) this.cc(`${FOES[f.kind].name} ${f.kind === 'bristleback' ? 'grunts' : f.kind === 'stalker' ? 'squawks' : f.kind === 'veilcat' ? 'hisses' : 'tolls'}`, f.x, f.z); this.shell.hint('fight'); if (this.sitting) this.rise() }
     else if (e.e === 'down' && mine) { this.lock = null; if (this.mode === 'talk') this.leaveTalk(); this.mode = 'fallen'; this.snd.play('fall'); if (!this.remote) this.after(1.6, () => this.shell.fallen()) }
     else if (e.e === 'die') { if (this.lock === e.foe) this.lock = null; if (!this.remote) this.killed(e.kind, e.den) }
   }
+  /** Written sounds, for players who want them. */
+  private cc(what: string, x?: number, z?: number) {
+    if (!this.set.captions) return
+    const a = x === undefined ? 0 : wrapAngle(Math.atan2(x - this.m.x, z! - this.m.z) - this.cam.yaw), side = x === undefined ? '' : Math.abs(a) < 0.7 ? ' ahead' : Math.abs(a) > 2.4 ? ' behind you' : a < 0 ? ' to your right' : ' to your left'
+    this.shell.toast(`[${what}${side}]`, 'info')
+  }
+  private wasRain = false
   private killed(kind: Foe['kind'], den: string) {
     const s = this.solo, d = FOES[kind], items: Partial<Record<ItemId, number>> = {}
     if (den) s.gathered['den:' + den] = s.time
@@ -426,7 +445,7 @@ export class Game {
   }
   private dens() {
     if (this.zone.id === 'hollow') {
-      if (this.solo.flags.caveOpen && !this.solo.flags.wardenDead && !this.boss && this.m.z < -46) { this.boss = this.sim.spawn('hushwarden', 2, -68); this.boss.yaw = 0; this.shell.banner('The Hushwarden', 'It would like you to leave'); this.snd.play('toll'); this.shell.hint('boss') }
+      if (this.solo.flags.caveOpen && !this.solo.flags.wardenDead && !this.boss && this.m.z < -46) { this.boss = this.sim.spawn('hushwarden', 2, -68); this.boss.yaw = 0; this.shell.banner('The Hushwarden', 'It would like you to leave'); this.snd.play('toll'); this.cc('A cracked bell tolls', 2, -68); this.shell.hint('boss') }
       return
     }
     if (this.zone.id !== 'mountain') return
@@ -596,6 +615,7 @@ export class Game {
     const s = this.solo, { x, z, y } = this.m, h = hourOf(s), out = this.zone.id === 'mountain', night = h >= 19 || h < 5.5
     let d = Math.max(0, dist2(x, z, LAKE.x, LAKE.z) - LAKE.r) * 1.3; for (let i = 0; i < STREAM.length - 1; i++) { const [a, b] = STREAM[i], [c, e] = STREAM[i + 1], t = clamp(((x - a) * (c - a) + (z - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2), 0, 1); d = Math.min(d, dist2(x, z, a + (c - a) * t, b + (e - b) * t)) }
     const falls = Math.max(0, 1 - dist2(x, z, FALLS.x, FALLS.z) / 80) ** 2 * 1.5, rain = out ? rainAt(s.time) : 0
+    if (out && this.mode === 'play' && (rain > 0.35) !== this.wasRain) { this.wasRain = rain > 0.35; this.cc(this.wasRain ? 'Rain begins to fall' : 'The rain stops') }
     const a: Air = out ? { wind: 0.3 + smooth(24, 50, y) * 0.6 + rain * 0.2, water: Math.max(falls, Math.max(0, 1 - d / 32) ** 2 * 0.55), rain, cave: 0, night: night ? 1 - rain : 0, birds: night ? 0 : (1 - rain) * 0.9, fire: Math.max(0, 1 - dist2(x, z, -25, 20) / 22) } : this.zone.id === 'hollow' ? { wind: 0.05, water: Math.max(0, 0.6 + z * 0.02), rain: 0, cave: 1, night: 0, birds: 0, fire: 0.1 } : { wind: 0.4, water: 0.35, rain: 0, cave: 0.5, night: 0, birds: 0, fire: 0 }
     if (this.me.muted) for (const k of Object.keys(a) as (keyof Air)[]) a[k] *= 0.05
     this.snd.update(dt, a)

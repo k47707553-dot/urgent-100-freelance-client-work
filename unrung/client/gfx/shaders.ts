@@ -24,10 +24,10 @@ uniform sampler2DShadow uShadow; uniform mat4 uSM[2]; uniform float uShadowTex;
 float shadow(vec3 wp,vec3 n,float nl){
   float d=distance(wp,uCam);
   if(d>150.)return 1.;
-  int c=d<26.?0:1;
-  vec3 q=wp+n*(c==0?.035:.16)*(1.6-nl);
-  vec3 s=(uSM[c]*vec4(q,1.)).xyz*.5+.5;
-  if(s.z>1.)return 1.;
+  int c=0;
+  vec3 s=(uSM[0]*vec4(wp+n*.035*(1.6-nl),1.)).xyz*.5+.5;
+  vec2 e=abs(s.xy-.5);
+  if(max(e.x,e.y)>.485||s.z>1.){c=1;s=(uSM[1]*vec4(wp+n*.16*(1.6-nl),1.)).xyz*.5+.5;e=abs(s.xy-.5);if(max(e.x,e.y)>.495||s.z>1.)return 1.;}
   s.x=s.x*.5+float(c)*.5;
   float a=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))*6.283;
   vec2 r=vec2(cos(a),sin(a))*uShadowTex*(c==0?1.7:1.1);
@@ -344,13 +344,14 @@ export const DECAL_FS = `
 out vec4 o;${COMMON}${NOISE}uniform sampler2D uDepth;uniform vec2 uRes;uniform mat4 uInv;uniform vec4 uBox,uRot,uTintA;uniform vec4 uShape; // kind, progress, extra
 void main(){
   vec2 q=gl_FragCoord.xy/uRes;vec4 a=uInv*vec4(q*2.-1.,texture(uDepth,q).r*2.-1.,1.);vec3 w=a.xyz/a.w-uBox.xyz;
-  if(abs(w.y)>uRot.z)discard;
+  vec3 up=normalize(cross(dFdx(w),dFdy(w)));
+  if(abs(w.y)>uRot.z||abs(up.y)<.62)discard; // ground only, never painted up a person
   vec2 p=vec2(w.x*uRot.x-w.z*uRot.y,w.x*uRot.y+w.z*uRot.x)/uBox.w;float r=length(p),an=atan(p.x,p.y),k=0.;if(r>1.)discard;
   float n=nz(p*.4+uTime*.03).r;int m=int(uShape.x+.5);float t=uShape.y;
   if(m==0){float e=abs(r-t);k=smoothstep(.09,0.,e)*(1.-t*.6)+smoothstep(.22,0.,t-r)*step(r,t)*.35*n;}
   else if(m==1){float rip=.5+.5*sin(r*26.-uTime*4.);k=(smoothstep(1.,.9,r)*.22+smoothstep(.06,0.,abs(r-.94))*.9+rip*.16*smoothstep(1.,.2,r))*t;}
   else if(m==2){k=smoothstep(1.,.97,r)*(.55+.35*n)*t;o=vec4(vec3(.03,.035,.045)*k+uTintA.rgb*smoothstep(.05,0.,abs(r-.965))*t,k*.8);return;}
-  else if(m==3){float hw=.11;k=step(abs(p.x),hw)*step(0.,p.y)*(.25+.75*step(p.y,t))*(.45+.55*smoothstep(.5,1.,fract(p.y*7.-uTime*2.)));k*=smoothstep(1.,.85,p.y);}
+  else if(m==3){float hw=.11,x=abs(p.x)/hw,ch=fract(p.y*5.5-x*.32-uTime*1.6);k=step(x,1.)*step(.05,p.y)*(smoothstep(.86,.97,x)*.55+(.1+.38*step(p.y,t))*smoothstep(.55,.62,ch)*smoothstep(1.,.9,ch)+.05)*smoothstep(1.,.8,p.y);}
   else if(m==4){float h=uShape.z;k=step(abs(an),h)*(.18+.6*step(r,t)+smoothstep(.05,0.,abs(r-t)))*smoothstep(1.,.92,r);}
   else{k=(smoothstep(.12,0.,abs(r-.8))+smoothstep(.05,0.,abs(r-.62))*.6)*(.6+.4*sin(an*5.+uTime*2.))*t;}
   o=vec4(uTintA.rgb*k*uTintA.a,0.);

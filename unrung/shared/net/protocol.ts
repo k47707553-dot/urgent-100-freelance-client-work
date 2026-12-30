@@ -7,7 +7,9 @@ import { readOp } from '../rules/ops.ts'
 import type { GameState } from '../rules/state.ts'
 import type { FoeState, SimEvent } from '../sim/combat.ts'
 
-export const PROTOCOL = 1, MAX_PARTY = 4, MAX_MESSAGE = 4096
+export const PROTOCOL = 1
+export const MAX_PARTY = 4
+export const MAX_MESSAGE = 4096
 export const ROBES = ['plain', 'robeRust', 'robeCeladon', 'robeInk'] as const
 export type Robe = (typeof ROBES)[number]
 

@@ -9,7 +9,7 @@ import { stripTypeScriptTypes } from 'node:module'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const IMPORT = /^import\s+(?:\{([^}]*)\}|\*\s+as\s+(\w+))\s+from\s+'(\.[^']+)';?[ \t]*$/gm
-interface Mod { id: string; code: string; deps: string[] }
+interface Mod { id: string; code: string; deps: string[]; names: string[] }
 
 export function bundle(entry: string): string {
   const mods = new Map<string, Mod>(), order: Mod[] = [], open = new Set<string>()
@@ -19,9 +19,10 @@ export function bundle(entry: string): string {
     if (open.has(path)) throw new Error('Import cycle through ' + relative(root, path))
     open.add(path)
     let code = stripTypeScriptTypes(readFileSync(path, 'utf8'), { mode: 'strip' })
-    const deps: string[] = [], names: string[] = []
+    const deps: string[] = [], names: string[] = [], wants: [string, string][] = []
     code = code.replace(IMPORT, (_m: string, list: string | undefined, star: string | undefined, from: string) => {
       const dep = resolve(dirname(path), from); deps.push(dep)
+      for (const n of (list ?? '').split(',')) { const w = n.trim().split(/\s+as\s+/)[0]; if (w) wants.push([dep, w]) }
       return star ? `const ${star} = ${name(dep)};` : `const { ${(list ?? '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => s.replace(/\s+as\s+/, ': ')).join(', ')} } = ${name(dep)};`
     })
     if (/^\s*import\s/m.test(code)) throw new Error('Unsupported import form in ' + relative(root, path) + ': ' + /^\s*import\s.*/m.exec(code)![0])
@@ -29,8 +30,10 @@ export function bundle(entry: string): string {
     code = code.replace(/^export\s+\{([^}]*)\};?/gm, (_m: string, l: string) => { names.push(...l.split(',').map((s) => s.trim()).filter(Boolean)); return '' })
     if (/^export\s/m.test(code)) throw new Error('Unsupported export form in ' + relative(root, path))
     deps.forEach(visit)
+    // A name the other module does not export would otherwise arrive as undefined and fail quietly.
+    for (const [dep, w] of wants) if (!mods.get(dep)!.names.includes(w)) throw new Error(`${relative(root, path)} imports ${w}, which ${relative(root, dep)} does not export on a line of its own`)
     open.delete(path)
-    const m = { id: name(path), deps, code: `const ${name(path)} = (() => {\n${code}\nreturn { ${[...new Set(names)].join(', ')} };\n})();` }
+    const m = { id: name(path), deps, names, code: `const ${name(path)} = (() => {\n${code}\nreturn { ${[...new Set(names)].join(', ')} };\n})();` }
     mods.set(path, m); order.push(m)
   }
   visit(resolve(root, entry))

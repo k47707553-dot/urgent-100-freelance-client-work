@@ -99,7 +99,8 @@ export class Hub {
       }
       case 'quit': if (run) { run.drop(p.a.id); p.a.state.hp = maxHp(p.a.state); p.a.state.breath = maxBreath(p.a.state); this.save(p); this.send(p, { t: 'over', won: false, lines: [] }); this.leave(p) } return
     }
-    if (!c.social.take()) return this.note(p, 'Slow down a little.', true)
+    // Building an offer is a run of quick taps, so it has the satchel's allowance, not the one that stops friend spam.
+    if (!(m.t === 'put' || m.t === 'seal' ? c.ops : c.social).take()) return this.note(p, 'Slow down a little.', true)
     switch (m.t) {
       case 'name': p.a.name = m.name; this.store.rename(p.a.id, m.name); this.send(p, { t: 'note', text: `You are ${m.name} now.` }); if (party) this.partyNews(party); this.friendNews(p); return
       case 'friend': {

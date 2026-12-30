@@ -4,7 +4,8 @@ import type { Zone } from '../../shared/world/zone.ts'
 import type { View } from '../gfx/renderer.ts'
 import type { V3 } from '../gfx/math3.ts'
 
-export interface Shot { eye: V3; at: V3; fov?: number; ease?: number }
+/** `drift` moves the eye steadily, in metres a second. */
+export interface Shot { eye: V3; at: V3; fov?: number; ease?: number; drift?: V3 }
 /** Third-person orbit camera. Pulls in ahead of walls, never through them, and eases back out. */
 export class Camera {
   yaw = 0; pitch = 0.22; dist = 5; want = 5; fov = 58
@@ -21,6 +22,8 @@ export class Camera {
   idle = 0
 
   snap(x: number, y: number, z: number, yaw: number) { this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.dist = this.want; this.mixIn = 0; this.shot = null }
+  /** A hard cut to a framed shot. */
+  cut(s: Shot) { this.shot = this.last = s; this.mixIn = 1; this.fovNow = s.fov ?? this.fovNow }
   kick(n: number) { this.shake = Math.min(1, this.shake + n) }
 
   update(dt: number, p: { x: number; y: number; z: number; speed: number; sprint: boolean; sitting?: boolean }, look: { x: number; y: number; zoom: number }, zone: Zone, lock: { x: number; y: number; z: number } | null, combat: boolean) {
@@ -47,7 +50,7 @@ export class Camera {
     const s = this.shake ** 2 * 0.13 * this.shakeAmount, V = this.view
     const at: V3 = [fx + Math.sin(this.shakeT) * s, fy + Math.sin(this.shakeT * 1.3 + 1) * s, fz + Math.cos(this.shakeT * 0.9) * s]
     this.mixIn += ((this.shot ? 1 : 0) - this.mixIn) * damp(this.shot?.ease ?? 5, dt)
-    if (this.shot) this.last = this.shot
+    if (this.shot) { this.last = this.shot; const d = this.shot.drift; if (d) for (let i = 0; i < 3; i++) this.shot.eye[i] += d[i] * dt }
     const m = this.mixIn < 0.003 ? 0 : this.mixIn, S = this.last, fov = (this.fov + (p.sprint && p.speed > 6 ? 4 : 0)) * Math.PI / 180
     V.eye = m && S ? [lerp(eye[0], S.eye[0], m), lerp(eye[1], S.eye[1], m), lerp(eye[2], S.eye[2], m)] : eye
     V.at = m && S ? [lerp(at[0], S.at[0], m), lerp(at[1], S.at[1], m), lerp(at[2], S.at[2], m)] : at

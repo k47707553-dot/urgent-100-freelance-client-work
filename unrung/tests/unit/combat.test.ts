@@ -56,7 +56,7 @@ test('the Hushwarden: ring can be jumped, hush mutes chimes, second phase, drops
   const { s, p } = setup(), f = s.spawn('hushwarden', 0, 8); f.target = 1; f.state = 'windup'; f.move = 'slam'; f.t = 0.01; f.yaw = Math.PI
   p.airborne = true; run(s, 1.4); assert.equal(events(s, 'hurt').length, 0); p.airborne = false
   f.state = 'windup'; f.move = 'hush'; f.t = 0.01; run(s, 0.1); assert.ok(p.muted); assert.ok(s.sound(p, 'firstlight', 1, 50, 0)!.includes('hush')); p.x = 40; run(s, 0.05); assert.equal(p.muted, false)
-  s.damage(f, 800, p, 0, false); run(s, 0.1); assert.equal(f.phase, 2); s.damage(f, 9999, p, 0, false); assert.equal(f.state, 'dead'); assert.equal(events(s, 'die').length, 1); s.damage(f, 10, p, 0, false); assert.equal(events(s, 'die').length, 1)
+  s.damage(f, f.maxHp * 0.55, p, 0, false); run(s, 0.1); assert.equal(f.phase, 2); s.damage(f, 9999, p, 0, false); assert.equal(f.state, 'dead'); assert.equal(events(s, 'die').length, 1); s.damage(f, 10, p, 0, false); assert.equal(events(s, 'die').length, 1)
 })
 test('foes give up beyond their leash, go home and heal', () => {
   const { s, p } = setup(), f = s.spawn('bristleback', 0, 10); run(s, 1); assert.equal(f.target, 1); f.hp = 20; p.x = 50; p.z = 50; f.x = 30; run(s, 0.1); assert.equal(f.state, 'home'); run(s, 14); assert.equal(f.state, 'idle'); assert.ok(f.hp > 90)
