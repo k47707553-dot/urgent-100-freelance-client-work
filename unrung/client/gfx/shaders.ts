@@ -151,8 +151,8 @@ void main(){
   }else if(m==6){
     float r=.75+.25*cos(vU.x*75.);emi=alb*vec3(1.,.72,.42)*(uNight*3.4+.12)*r*(.55+.45*sin(vU.y*3.14));
   }else if(m==7){
-    float w=tri(vL,n,2.2),q=tri(vL,n,.5);alb*=.8+w*.22+q*.14;rough=.92;wrap=.18;
-    alb+=alb*pow(1.-max(dot(n,v),0.),3.)*.8;
+    float w=tri(vL,n,7.),q=tri(vL,n,1.6);alb*=.56+w*.42+q*.42;n=normalize(n+(vec3(w,q,w)-.5)*.22);rough=.92;wrap=.18;
+    alb+=alb*pow(1.-max(dot(n,v),0.),3.)*.6;
   }else if(m==9){wrap=.3;rough=.6;alb*=.96+tri(vL,n,3.)*.07;emi=alb*pow(1.-max(dot(n,v),0.),3.)*vec3(.10,.035,.02);
   }else if(m==11){
     vec2 q=vU+vec2(0.,uFace.x*.25);vec4 t=texture(uAtlas,q);alb=mix(alb,t.rgb/max(t.a,.01),t.a);wrap=.3;rough=mix(.6,.25,t.a*step(t.r,.3));
@@ -162,7 +162,7 @@ void main(){
     float glow=uNight*(.6+.4*nz(vP.xz*.01).r);alb=mix(vec3(.52,.46,.35),vec3(.055,.03,.02),lat);emi=(1.-lat)*vec3(1.,.55,.22)*glow*1.7;
   }else if(m==13){emi=alb*(1.+uGlow.w);alb=vec3(0.);
   }else if(m==16){float h=nz(vec2(vU.x*3.,vU.y*.3)).g;alb*=.6+h*.8;rough=.45;wrap=.1;
-  }else if(m==17){float h=tri(vL*vec3(3.,1.,3.),n,1.6),k=tri(vL,n,.6);alb*=.55+h*.7+k*.25;n=normalize(n+(vec3(h,k,h)-.5)*.8);wrap=.2;alb+=alb*pow(1.-max(dot(n,v),0.),2.)*.9;
+  }else if(m==17){float h=tri(vL*vec3(3.,3.,.7),n,3.4),k=tri(vL,n,1.7);alb*=.12+h*1.05+k*.62;n=normalize(n+(vec3(h,k,h)-.5)*1.3);wrap=.2;alb+=alb*pow(1.-max(dot(n,v),0.),2.)*.9;
   }else if(m==18){float h=tri(vP,n,.4);alb*=.8+h*.3;wrap=.45;trans=.5;if(dot(n,v)<0.)n=-n;
   }
   if(uWind.w>0.&&m!=8&&m!=14&&m!=6){alb*=1.-uWind.w*.22*max(n.y,0.);rough=mix(rough,.32,uWind.w*max(n.y,0.)*.7);}
@@ -201,7 +201,7 @@ void main(){
   // Paved yard: irregular flagstones with moss in the joints.
   vec2 q=vP.xz*.62+vec2(0.,floor(vP.x*.62)*.37);vec2 id=floor(q),f=abs(fract(q)-.5);float joint=smoothstep(.5,.43,max(f.x,f.y)+(c.r-.5)*.07);
   vec3 flag=mix(vec3(.05,.065,.028),vec3(.225,.215,.19)*(.7+nz(id*.173).r*.55)*(.8+c.g*.3+(e.r-.5)*.25),joint);
-  float rk=smoothstep(.80,.66,slope+(b.g-.5)*.16);
+  float rk=smoothstep(.80,.66,slope+(b.g-.5)*.16-smoothstep(38.,85.,vP.y)*.13);
   vec3 alb=mix(grass,dirt,smoothstep(.25,.7,path+(c.r-.5)*.5));
   alb=mix(alb,rock,rk);alb=mix(alb,flag,smoothstep(.35,.65,yard+(b.r-.5)*.5)*(1.-rk));
   alb*=mix(1.,.42,wet);
